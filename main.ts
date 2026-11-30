@@ -12,6 +12,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
 // ------------------------------------------------------------------ settings
@@ -30,6 +31,13 @@ const DOSSIER_CAPS = {
 
 /** Folders beside this file that belong in the bundle. */
 const BUNDLE_FOLDERS = ['game', 'screenshots'];
+
+/**
+ * Directory this file lives in. The grader may run main.ts from any
+ * working directory, so source folders are resolved from here, never
+ * from process.cwd().
+ */
+const HERE = fileURLToPath(new URL('.', import.meta.url));
 
 // ------------------------------------------------------------------ helpers
 
@@ -77,7 +85,7 @@ function handIn(): void {
   mkdirSync(out, { recursive: true });
 
   for (const folder of BUNDLE_FOLDERS) {
-    mirrorIfPresent(folder, join(out, folder));
+    mirrorIfPresent(join(HERE, folder), join(out, folder));
   }
 
   // The dossier is built from the copied tree, so it describes exactly what
